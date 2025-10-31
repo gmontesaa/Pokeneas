@@ -1,0 +1,12 @@
+version: "3.9"
+services:
+  pokeneas:
+    build: .
+    image: pokeneas:local
+    ports:
+      - "8000:8000"
+    environment:
+      PUBLIC_URL_BASE: "${PUBLIC_URL_BASE}"
+      AWS_REGION: "${AWS_REGION}"
+      S3_BUCKET: "${S3_BUCKET}"
+      PRESIGN_EXPIRES: "3600"

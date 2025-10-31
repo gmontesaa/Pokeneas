@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pokeneas Dex</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#111723;
+      --panel-2:#0f1520;
+      --ink:#e8f0fb;
+      --muted:#9ab3cf;
+      --accent:#ff5350;
+      --accent-2:#3db2ff;
+      --chip:#1b2433;
+      --radius:22px;
+      --ok:#17c964; --warn:#f5a524; --err:#f31260;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:
+        radial-gradient(1300px 800px at 80% -10%, rgba(61,178,255,.18), transparent 40%),
+        radial-gradient(900px 700px at -10% 20%, rgba(255,83,80,.15), transparent 40%),
+        var(--bg);
+      color:var(--ink);
+      font-family:"Outfit", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      min-height:100vh; display:flex; flex-direction:column;
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 22px; background:linear-gradient(180deg, #0c121b, #0a0f17);
+      border-bottom:1px solid #121a27; position:sticky; top:0; z-index:10;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.5px}
+    .ball{width:28px; height:28px; border:3px solid var(--ink); border-radius:50%; position:relative; background:
+      linear-gradient(180deg, var(--accent) 50%, #fff 50%); box-shadow:0 0 0 3px #0b0f14 inset, 0 2px 10px rgba(0,0,0,.35)}
+    .ball::before{content:""; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+      width:10px; height:10px; border-radius:50%; background:#fff; border:3px solid #000}
+    .nav .actions{display:flex; gap:10px}
+    .btn{
+      background:var(--accent); color:#000; padding:10px 14px; border-radius:12px; font-weight:700; text-decoration:none;
+      box-shadow:0 6px 16px rgba(255,83,80,.28); transition:transform .15s ease, box-shadow .2s ease; border:0; cursor:pointer;
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 10px 22px rgba(255,83,80,.35)}
+    .btn.secondary{background:#1a2536; color:var(--ink); box-shadow:none; border:1px solid #223044}
+    .btn.ghost{background:transparent; border:1px dashed #2a3750; color:var(--muted)}
+    .wrap{max-width:1100px; width:100%; margin:28px auto; padding:0 18px; flex:1}
+    .dex{display:grid; grid-template-columns: 1fr 1.1fr; gap:22px}
+    @media (max-width: 860px){ .dex{grid-template-columns:1fr;} }
+    .panel{
+      background:linear-gradient(180deg, var(--panel), var(--panel-2));
+      border:1px solid #152033; border-radius:var(--radius); box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden;
+    }
+    .media{position:relative; padding:22px}
+    .frame{
+      background: radial-gradient(400px 220px at 60% 10%, rgba(61,178,255,.25), transparent 60%), #0b1220;
+      border-radius:18px; padding:18px; border:1px solid #18253a;
+      display:flex; align-items:center; justify-content:center; min-height:360px; position:relative;
+    }
+    .img-skeleton{
+      position:absolute; inset:18px; border-radius:16px; overflow:hidden;
+      background:linear-gradient(90deg,#0f1626 25%,#122038 37%,#0f1626 63%);
+      background-size:400% 100%; animation:shimmer 1.2s infinite;
+    }
+    @keyframes shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+    .media img{width:100%; height:auto; max-height:420px; object-fit:contain; filter:drop-shadow(0 8px 20px rgba(0,0,0,.55));}
+    .idchip{
+      position:absolute; left:24px; top:24px; background:var(--chip); border:1px solid #1f2a3d; color:var(--muted);
+      padding:8px 12px; border-radius:999px; font-weight:600; font-size:.9rem;
+    }
+    .tools{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap}
+    .mini{font-size:.8rem; padding:6px 10px; border-radius:10px}
+    .ok{color:var(--ok)} .warn{color:var(--warn)} .err{color:var(--err)}
+    .details{padding:24px 22px 26px}
+    .name{display:flex; align-items:center; justify-content:space-between; gap:12px}
+    .name h1{font-size:2rem; letter-spacing:.5px; margin:0}
+    .badges{display:flex; gap:8px; flex-wrap:wrap}
+    .badge{background:#18253a; border:1px solid #20314a; color:#b9d1ef; padding:6px 10px; border-radius:999px; font-weight:700; font-size:.78rem; letter-spacing:.3px}
+    .meta{display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; margin:18px 0 8px}
+    .stat{background:#101827; border:1px solid #1a2536; padding:14px; border-radius:14px}
+    .stat .k{color:#9ab3cf; font-size:.82rem; text-transform:uppercase; letter-spacing:.5px}
+    .stat .v{font-size:1.2rem; font-weight:800; margin-top:6px}
+    .quote{margin-top:10px; padding:16px; border-left:4px solid var(--accent-2); background:#0d1626; border-radius:12px}
+    .quote p{margin:0; font-size:1.05rem; line-height:1.6}
+    .footerRow{display:flex; align-items:center; justify-content:space-between; margin-top:16px; gap:12px; flex-wrap:wrap}
+    .cid{background:#0f1726; border:1px dashed #21314a; padding:8px 12px; border-radius:10px; color:#87a7cd; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.85rem}
+    .links{display:flex; gap:10px}
+    .hint{opacity:.7; font-size:.85rem; margin-top:8px}
+    code{background:#0e1728; padding:2px 6px; border-radius:6px; border:1px solid #1a2740}
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand"><span class="ball" aria-hidden="true"></span> <span>Pokeneas Dex</span></div>
+    <div class="actions">
+      <a class="btn secondary" href="/api/pokenea" target="_blank" rel="noopener">Ver JSON</a>
+      <a class="btn" href="/pokenea" title="Atajo: tecla R">Nuevo Pokenea</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <section class="dex">
+      <!-- Panel izquierdo: imagen -->
+      <article class="panel media">
+        <div class="idchip">Pokenea de Antioquia</div>
+
+        <div class="frame">
+          <div id="skeleton" class="img-skeleton" aria-hidden="true"></div>
+
+          {% if imagen_url %}
+            <img id="poke-img" src="{{ imagen_url }}" alt="{{ nombre }}" loading="eager"
+                 onload="document.getElementById('skeleton').style.display='none';"
+                 onerror="handleImgError('{{ imagen_url }}')" />
+          {% else %}
+            <div style="color:#9ab3cf">No se pudo cargar la imagen</div>
+          {% endif %}
+        </div>
+
+        <!-- Herramientas para depurar/usar la imagen -->
+        <div class="tools">
+          {% if imagen_url %}
+            <a class="btn secondary mini" href="{{ imagen_url }}" target="_blank" rel="noopener">Abrir imagen</a>
+            <button class="btn ghost mini" onclick="copyText('{{ imagen_url }}')">Copiar URL</button>
+          {% endif %}
+          <button class="btn ghost mini" onclick="location.href='/pokenea'">🔄 Otro</button>
+        </div>
+
+        {% if imagen_url %}
+          <div class="hint">URL imagen: <code id="img-url">{{ imagen_url }}</code></div>
+        {% else %}
+          <div class="hint err">Sin URL de imagen (revisa PUBLIC_URL_BASE o presignado).</div>
+        {% endif %}
+      </article>
+
+      <!-- Panel derecho: datos -->
+      <article class="panel details">
+        <div class="name">
+          <h1>{{ nombre }}</h1>
+          <div class="badges">
+            <span class="badge">Cultura Paisa</span>
+            <span class="badge">Pokenea</span>
+          </div>
+        </div>
+
+        <div class="meta">
+          <div class="stat">
+            <div class="k">Altura</div>
+            <div class="v">{{ '{:.2f}'.format(altura) if altura is defined else '—' }} m</div>
+          </div>
+          <div class="stat">
+            <div class="k">Habilidad</div>
+            <div class="v">{{ habilidad if habilidad is defined else '—' }}</div>
+          </div>
+        </div>
+
+        <div class="quote">
+          <p>“{{ frase }}”</p>
+        </div>
+
+        <div class="footerRow">
+          <div class="cid">Container ID: {{ container_id }}</div>
+          <div class="links">
+            <a class="btn secondary" href="/">Inicio</a>
+            <a class="btn" href="/pokenea" title="Atajo: tecla R">🔄 Otro</a>
+          </div>
+        </div>
+
+        <p class="hint">Consejo: presiona <b>R</b> para cargar otro Pokenea.</p>
+      </article>
+    </section>
+  </main>
+
+  <noscript>
+    <div style="max-width:1100px;margin:0 auto 20px; padding:12px; background:#201a1a; border:1px solid #3a2a2a; border-radius:12px;">
+      ⚠️ Esta página usa un pequeño script para mejorar la carga y mostrar errores. Activa JavaScript para la mejor experiencia.
+    </div>
+  </noscript>
+
+  <script>
+    function copyText(text){
+      navigator.clipboard.writeText(text).then(()=>{
+        alert("URL copiada al portapapeles");
+      }).catch(()=>{ alert("No se pudo copiar"); });
+    }
+
+    function handleImgError(url){
+      const sk = document.getElementById('skeleton');
+      if (sk) sk.style.display = 'none';
+      const frame = document.querySelector('.frame');
+      if (!frame) return;
+      const msg = document.createElement('div');
+      msg.style.color = '#9ab3cf';
+      msg.style.textAlign = 'center';
+      msg.innerHTML =
+        'No se pudo cargar la imagen.<br>' +
+        '<small class="err">Revisa nombre y permisos en S3</small><br>' +
+        '<small>URL: <code>'+ url +'</code></small>';
+      frame.innerHTML = '';
+      frame.appendChild(msg);
+    }
+
+    // Atajo de teclado: R => Nuevo Pokenea
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'r' || e.key === 'R'){
+        window.location.href = '/pokenea';
+      }
+    });
+  </script>
+</body>
+</html>
